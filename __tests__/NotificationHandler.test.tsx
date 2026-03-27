@@ -55,6 +55,20 @@ jest.mock('expo-router', () => ({
   Slot: () => null,
 }));
 
+jest.mock('expo-av', () => ({
+  Audio: {
+    Sound: { createAsync: jest.fn().mockResolvedValue({ sound: { playAsync: jest.fn(), unloadAsync: jest.fn(), setVolumeAsync: jest.fn(), setOnPlaybackStatusUpdate: jest.fn() } }) },
+    setAudioModeAsync: jest.fn().mockResolvedValue({}),
+  },
+}));
+
+jest.mock('../src/services/RadioService', () => ({
+  RadioService: {
+    init: jest.fn().mockResolvedValue(undefined),
+    destroy: jest.fn().mockResolvedValue(undefined),
+  },
+}));
+
 import React from 'react';
 import { render, act } from '@testing-library/react-native';
 import RootLayout from '../app/_layout';

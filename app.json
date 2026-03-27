@@ -30,9 +30,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#1A1410"
       },
-      "permissions": [
-        "android.permission.RECORD_AUDIO"
-      ]
+      "permissions": []
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -55,6 +53,7 @@
           "cameraPermission": "UCheez uses your camera to take photos of your grilled cheese."
         }
       ],
+      ["expo-av", { "microphonePermission": false }],
       "@react-native-community/datetimepicker",
       "@sentry/react-native",
       "expo-router"

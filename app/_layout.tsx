@@ -19,12 +19,14 @@ import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Sentry from '@sentry/react-native';
 import * as SplashScreen from 'expo-splash-screen';
+import { Audio } from 'expo-av';
 import {
   useFonts,
   PlayfairDisplay_700Bold,
   PlayfairDisplay_700Bold_Italic,
 } from '@expo-google-fonts/playfair-display';
 import { scheduleNextNotification } from '../src/services/NotificationService';
+import { RadioService } from '../src/services/RadioService';
 
 // Keep splash visible until fonts are loaded
 SplashScreen.preventAutoHideAsync();
@@ -53,6 +55,20 @@ export default function RootLayout() {
     PlayfairDisplay_700Bold,
     PlayfairDisplay_700Bold_Italic,
   });
+
+  // Audio session config + RadioService lifecycle — runs once, not gated on fonts
+  useEffect(() => {
+    void Audio.setAudioModeAsync({
+      playsInSilentModeIOS: false,
+      staysActiveInBackground: false,
+      interruptionModeIOS: 1, // DUCK_OTHERS
+      shouldDuckAndroid: true,
+      interruptionModeAndroid: 1,
+    }).catch(() => null);
+
+    void RadioService.init();
+    return () => { void RadioService.destroy(); };
+  }, []);
 
   // Android notification channel — runs unconditionally, not gated on fonts
   useEffect(() => {

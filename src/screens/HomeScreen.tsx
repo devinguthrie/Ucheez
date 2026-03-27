@@ -37,6 +37,7 @@ import { usePendingCelebration } from '../hooks/usePendingCelebration';
 import { loadGallery, savePhoto, type GalleryPhoto } from '../services/PhotoStore';
 import { scheduleNextNotification, getNextNotifDate, isPermitted } from '../services/NotificationService';
 import { requestCamera, requestLibrary, requestNotifications } from '../services/PermissionService';
+import { CheezRadio } from '../components/CheezRadio';
 import { showToast } from '../utils/toast';
 
 // ---------------------------------------------------------------------------
@@ -340,6 +341,9 @@ export default function HomeScreen() {
           onConfirm={handleReschedule}
           onCancel={() => setPickerVisible(false)}
         />
+
+        {/* CheezRadio fixed bottom banner */}
+        <CheezRadio />
       </SafeAreaView>
     </View>
   );
@@ -361,7 +365,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scroll: {
-    paddingBottom: spacing.xl,
+    paddingBottom: 140, // clear CheezRadio banner (~88dp) + safe area inset
   },
 
   // ── Hero ──
