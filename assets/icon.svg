@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="topBread" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#F0A840"/>
+      <stop offset="30%"  stop-color="#C87828"/>
+      <stop offset="100%" stop-color="#7A3808"/>
+    </linearGradient>
+    <linearGradient id="botBread" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#C07828"/>
+      <stop offset="100%" stop-color="#6B3010"/>
+    </linearGradient>
+    <linearGradient id="cheese" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#FFE060"/>
+      <stop offset="55%"  stop-color="#F5C030"/>
+      <stop offset="100%" stop-color="#C87010"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1024" height="1024" fill="#1A1410"/>
+
+  <!-- ── TOP BREAD ── x=232-792 (560px wide, centered), y=350-470 -->
+  <rect x="232" y="350" width="560" height="120" rx="22" fill="url(#topBread)"/>
+  <rect x="232" y="416" width="560" height="9"  rx="4" fill="rgba(0,0,0,0.28)"/>
+  <rect x="232" y="440" width="560" height="9"  rx="4" fill="rgba(0,0,0,0.28)"/>
+  <rect x="240" y="352" width="544" height="12" rx="10" fill="rgba(255,200,80,0.22)"/>
+
+  <!-- ── BOTTOM BREAD ── y=554-674  (drawn before cheese) -->
+  <rect x="232" y="554" width="560" height="120" rx="22" fill="url(#botBread)"/>
+  <rect x="232" y="574" width="560" height="9"  rx="4" fill="rgba(0,0,0,0.30)"/>
+  <rect x="232" y="598" width="560" height="9"  rx="4" fill="rgba(0,0,0,0.30)"/>
+  <rect x="240" y="658" width="544" height="8"  rx="6"  fill="rgba(255,160,60,0.28)"/>
+  <rect x="244" y="667" width="536" height="4"  rx="4"  fill="rgba(255,200,100,0.18)"/>
+
+  <!-- ── CHEESE ── same width as bread (x=232-792), drawn after bottom bread
+       Top y=462, wave base y=565, trough y=583, peak y=547.
+       8 waves × 70px = 560px. Bottom bread top at y=554 — no gap.
+  -->
+  <path d="
+    M232,462
+    L792,462
+    L792,565
+    Q757,583 722,565
+    Q687,547 652,565
+    Q617,583 582,565
+    Q547,547 512,565
+    Q477,583 442,565
+    Q407,547 372,565
+    Q337,583 302,565
+    Q267,547 232,565
+    Z
+  " fill="url(#cheese)"/>
+  <rect x="232" y="462" width="560" height="24" fill="rgba(255,255,160,0.16)"/>
+
+</svg>

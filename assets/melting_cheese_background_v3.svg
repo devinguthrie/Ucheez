@@ -1,0 +1,36 @@
+<svg width="100%" viewBox="0 0 680 970" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EDEAD0"/>
+      <stop offset="100%" stop-color="#F2EED8"/>
+    </linearGradient>
+    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E8960C"/>
+      <stop offset="100%" stop-color="#D07E08"/>
+    </linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F2AF18"/>
+      <stop offset="100%" stop-color="#E09410"/>
+    </linearGradient>
+    <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FAD040"/>
+      <stop offset="100%" stop-color="#F0B820"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="680" height="960" fill="url(#bg)" style="stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"/>
+  <ellipse cx="340" cy="540" rx="310" ry="290" fill="#E6E0BA" opacity="0.3" style="fill:rgb(230, 224, 186);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:0.3;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"/>
+
+  <path d="&#10;    M-2,0 L-2,210&#10;    C10,218 28,228 52,222&#10;    C76,216 88,200 110,188&#10;    C132,176 155,170 178,180&#10;    C201,190 210,212 236,220&#10;    C262,228 280,214 304,198&#10;    C328,182 340,168 366,174&#10;    C392,180 398,204 426,216&#10;    C454,228 472,218 498,204&#10;    C524,190 534,172 562,166&#10;    C590,160 612,178 638,190&#10;    C658,200 672,208 682,212&#10;    L682,0 Z&#10;  " fill="url(#g1)" style="stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"/>
+
+  <path d="&#10;    M-2,0 L-2,158&#10;    C15,148 40,138 68,150&#10;    C96,162 104,182 130,192&#10;    C156,202 178,196 202,180&#10;    C226,164 234,144 262,138&#10;    C290,132 308,148 332,164&#10;    C356,180 364,198 392,200&#10;    C420,202 440,184 466,166&#10;    C492,148 506,132 536,136&#10;    C566,140 578,162 606,172&#10;    C634,182 658,170 682,158&#10;    L682,0 Z&#10;  " fill="url(#g2)" style="stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"/>
+
+  <path d="&#10;    M-2,0 L-2,96&#10;    C22,84 50,76 80,90&#10;    C110,104 118,128 148,136&#10;    C178,144 200,130 228,114&#10;    C256,98 268,82 298,80&#10;    C328,78 344,96 372,112&#10;    C400,128 412,144 442,142&#10;    C472,140 488,120 518,104&#10;    C548,88 568,78 598,86&#10;    C622,92 648,108 682,100&#10;    L682,0 Z&#10;  " fill="url(#g3)" style="stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"/>
+
+  <path d="M-2,208 C10,216 28,226 52,220 C76,214 88,198 110,186 C132,174 155,168 178,178 C201,188 210,210 236,218 C262,226 280,212 304,196 C328,180 340,166 366,172 C392,178 398,202 426,214 C454,226 472,216 498,202 C524,188 534,170 562,164 C590,158 612,176 638,188 C658,198 672,206 682,210" fill="none" stroke="#9A6006" stroke-width="2.5" stroke-linecap="round" opacity="0.5" style="fill:none;stroke:rgb(154, 96, 6);color:rgb(255, 255, 255);stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:miter;opacity:0.5;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"/>
+
+  <path d="M-2,156 C15,146 40,136 68,148 C96,160 104,180 130,190 C156,200 178,194 202,178 C226,162 234,142 262,136 C290,130 308,146 332,162 C356,178 364,196 392,198 C420,200 440,182 466,164 C492,146 506,130 536,134 C566,138 578,160 606,170 C634,180 658,168 682,156" fill="none" stroke="#B07808" stroke-width="2" stroke-linecap="round" opacity="0.45" style="fill:none;stroke:rgb(176, 120, 8);color:rgb(255, 255, 255);stroke-width:2px;stroke-linecap:round;stroke-linejoin:miter;opacity:0.45;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"/>
+
+  <path d="M-2,94 C22,82 50,74 80,88 C110,102 118,126 148,134 C178,142 200,128 228,112 C256,96 268,80 298,78 C328,76 344,94 372,110 C400,126 412,142 442,140 C472,138 488,118 518,102 C548,86 568,76 598,84 C622,90 648,106 682,98" fill="none" stroke="#C89010" stroke-width="1.5" stroke-linecap="round" opacity="0.4" style="fill:none;stroke:rgb(200, 144, 16);color:rgb(255, 255, 255);stroke-width:1.5px;stroke-linecap:round;stroke-linejoin:miter;opacity:0.4;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"/>
+
+</svg>

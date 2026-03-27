@@ -1,30 +1,70 @@
 {
   "expo": {
     "name": "UCheez",
-    "slug": "UCheez",
+    "slug": "ucheez",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "scheme": "ucheez",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#1A1410"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "com.ucheez.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "UCheez uses your camera to take photos of your grilled cheese.",
+        "NSPhotoLibraryUsageDescription": "UCheez accesses your photo library so you can import grilled cheese photos.",
+        "NSUserNotificationsUsageDescription": "UCheez sends you a friendly reminder every 2 weeks to make a grilled cheese."
+      },
+      "sounds": [
+        "./assets/sounds/notif.wav"
+      ]
     },
     "android": {
+      "package": "com.ucheez.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1A1410"
       },
-      "predictiveBackGestureEnabled": false
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#E8860A",
+          "sounds": [
+            "./assets/sounds/notif.wav"
+          ]
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "UCheez accesses your photo library so you can import grilled cheese photos.",
+          "cameraPermission": "UCheez uses your camera to take photos of your grilled cheese."
+        }
+      ],
+      "@react-native-community/datetimepicker",
+      "@sentry/react-native",
+      "expo-router"
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "cf1ace64-85bf-42f2-8f9e-c50e9859434e"
+      }
+    },
+    "owner": "devinguthries-organization"
   }
 }
