@@ -27,7 +27,9 @@ export function CelebrationOverlay({ visible, onDismiss }: Props) {
   const [uri, setUri] = useState<string | null>(null);
 
   useEffect(() => {
-    Asset.loadAsync(HTML_ASSET).then(([asset]) => setUri(asset.localUri!));
+    Asset.loadAsync(HTML_ASSET).then(([asset]) => {
+      if (asset.localUri != null) setUri(asset.localUri);
+    });
   }, []);
 
   return (

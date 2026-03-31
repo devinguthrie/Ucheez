@@ -17,7 +17,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
-import * as Sentry from '@sentry/react-native';
 import { scheduleNextNotification } from '../services/NotificationService';
 
 const PENDING_KEY = 'ucheez_pending_celebration';
@@ -55,11 +54,7 @@ export function usePendingCelebration() {
           try {
             await scheduleNextNotification(recoveryDate);
           } catch {
-            Sentry.addBreadcrumb({
-              category: 'notification',
-              message: 'missed notification recovery reschedule failed',
-              level: 'warning',
-            });
+            // Non-critical
           }
         }
       }

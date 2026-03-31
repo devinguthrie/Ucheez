@@ -11,13 +11,12 @@
  *   scheduleNotificationAsync(newDate)
  *       → FAIL → toast, return early (old notif still live)
  *   cancelScheduledNotificationAsync(oldId)
- *       → FAIL → Sentry breadcrumb (possible duplicate — acceptable)
+ *       → FAIL → silent (possible duplicate — acceptable)
  *   AsyncStorage.multiSet([notif_id, next_notif])
  */
 import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system/legacy';
-import * as Sentry from '@sentry/react-native';
 import { loadGallery, type GalleryPhoto } from './PhotoStore';
 import { showToast } from '../utils/toast';
 
@@ -28,6 +27,12 @@ const notifMessagesFallback: Array<{ title: string; subtitle: string }> = requir
 const NOTIF_ID_KEY = 'ucheez_notif_id';
 const NEXT_NOTIF_KEY = 'ucheez_next_notif';
 const NOTIF_THUMB_PATH = `${FileSystem.documentDirectory}ucheez_notif_thumb.jpg`;
+
+type NotifContent = {
+  title: string;
+  body: string | undefined;
+  imageUri: string | undefined;
+};
 
 function pickRandom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
@@ -44,7 +49,7 @@ export async function isPermitted(): Promise<boolean> {
  * If gallery has photos: picks a random thumbnail, copies it to a stable path.
  * Falls back to text-only notification if the copy fails or gallery is empty.
  */
-async function buildContent(galleryPhotos?: GalleryPhoto[]) {
+async function buildContent(galleryPhotos?: GalleryPhoto[]): Promise<NotifContent> {
   const photos = galleryPhotos ?? (await loadGallery());
 
   let title: string;
@@ -62,11 +67,7 @@ async function buildContent(galleryPhotos?: GalleryPhoto[]) {
       await FileSystem.copyAsync({ from: chosen.thumbnailUri, to: NOTIF_THUMB_PATH });
       imageUri = NOTIF_THUMB_PATH;
     } catch {
-      Sentry.addBreadcrumb({
-        category: 'notification',
-        message: 'thumb copy failed — using fallback image',
-        level: 'warning',
-      });
+      // Non-critical — text-only fallback used
     }
   } else {
     const msg = pickRandom(
@@ -102,7 +103,6 @@ export async function scheduleNextNotification(
         title: content.title,
         body: content.body,
         sound: 'notif.wav',
-        android: { channelId: 'ucheez-reminders' },
         ...(content.imageUri
           ? { attachments: [{ identifier: null, url: content.imageUri, type: null }] }
           : {}),
@@ -110,6 +110,7 @@ export async function scheduleNextNotification(
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: triggerDate,
+        channelId: 'ucheez-reminders-v2', // Android: channel controls sound; must be in the trigger, not content
       },
     });
   } catch {
@@ -124,11 +125,7 @@ export async function scheduleNextNotification(
       await Notifications.cancelScheduledNotificationAsync(oldId);
     }
   } catch {
-    Sentry.addBreadcrumb({
-      category: 'notification',
-      message: 'cancel old notif failed — possible duplicate',
-      level: 'warning',
-    });
+    // Non-critical — possible duplicate notification is acceptable
   }
 
   // Persist new ID and scheduled date

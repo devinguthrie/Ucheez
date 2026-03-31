@@ -55,7 +55,6 @@
       ],
       ["expo-av", { "microphonePermission": false }],
       "@react-native-community/datetimepicker",
-      "@sentry/react-native",
       "expo-router"
     ],
     "extra": {

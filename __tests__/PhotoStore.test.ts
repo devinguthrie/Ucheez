@@ -12,7 +12,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as ImageManipulator from 'expo-image-manipulator';
-import * as Sentry from '@sentry/react-native';
 
 jest.mock('expo-file-system/legacy', () => ({
   documentDirectory: 'file:///docs/',
@@ -29,10 +28,6 @@ jest.mock('expo-image-manipulator', () => ({
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 );
-
-jest.mock('@sentry/react-native', () => ({
-  addBreadcrumb: jest.fn(),
-}));
 
 jest.mock('../src/utils/toast', () => ({
   showToast: jest.fn(),
@@ -117,17 +112,14 @@ describe('loadGallery — dead URI filter', () => {
     expect(JSON.parse(persisted!)).toHaveLength(1);
   });
 
-  it('adds a Sentry breadcrumb when dead URI write-back fails', async () => {
+  it('silently ignores dead URI write-back failures', async () => {
     const dead = { uri: 'file:///docs/photo_dead.jpg', thumbnailUri: 'file:///docs/thumb_dead.jpg', takenAt: '2024-01-02T00:00:00.000Z' };
     await AsyncStorage.setItem('ucheez_gallery', JSON.stringify([dead]));
     mockGetInfoAsync.mockResolvedValue({ exists: false });
     (AsyncStorage.setItem as jest.Mock).mockRejectedValueOnce(new Error('Write failed'));
 
-    await loadGallery();
-
-    expect(Sentry.addBreadcrumb).toHaveBeenCalledWith(
-      expect.objectContaining({ category: 'storage', level: 'warning' })
-    );
+    // Should not throw
+    await expect(loadGallery()).resolves.toBeDefined();
   });
 });
 

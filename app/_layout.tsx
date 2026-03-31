@@ -2,22 +2,19 @@
  * Root layout — registered ONCE here, not in any screen.
  *
  * Responsibilities:
- *   1. Initialize Sentry
- *   2. Load Playfair Display fonts + gate splash screen on ready
- *   3. Set up Android notification channel
- *   4. Configure foreground notification display
- *   5. Register the notification RECEIVED handler:
- *      a. Set ucheez_pending_celebration = 'true'
+ *   1. Load Playfair Display fonts + gate splash screen on ready
+ *   2. Set up Android notification channel
+ *   3. Configure foreground notification display
+ *   4. Register the notification RECEIVED handler:
+ *      a. Play notif.wav explicitly (foreground case; background uses channel sound natively)
  *      b. Self-reschedule for now + 14 days
  *
  * CRITICAL: Notification useEffects run UNCONDITIONALLY — not gated on fontsLoaded.
  */
 import { useEffect } from 'react';
-import { Platform } from 'react-native';
+import { Platform, AppState } from 'react-native';
 import { Slot } from 'expo-router';
 import * as Notifications from 'expo-notifications';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as Sentry from '@sentry/react-native';
 import * as SplashScreen from 'expo-splash-screen';
 import { Audio } from 'expo-av';
 import {
@@ -31,21 +28,16 @@ import { RadioService } from '../src/services/RadioService';
 // Keep splash visible until fonts are loaded
 SplashScreen.preventAutoHideAsync();
 
-// Initialise Sentry early — DSN via SENTRY_DSN env var before release build
-Sentry.init({
-  dsn: process.env.SENTRY_DSN ?? '',
-  enabled: process.env.NODE_ENV === 'production',
-});
-
-const PENDING_KEY = 'ucheez_pending_celebration';
-const ANDROID_CHANNEL_ID = 'ucheez-reminders';
+const ANDROID_CHANNEL_ID = 'ucheez-reminders-v2';
 
 // Foreground notification display config
+// shouldPlaySound: false — we play notif.wav ourselves in addNotificationReceivedListener
+// so the custom sound fires regardless of foreground/background state.
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowBanner: true,
     shouldShowList: true,
-    shouldPlaySound: true,
+    shouldPlaySound: false,
     shouldSetBadge: false,
   }),
 });
@@ -67,7 +59,20 @@ export default function RootLayout() {
     }).catch(() => null);
 
     void RadioService.init();
-    return () => { void RadioService.destroy(); };
+
+    // Re-init audio when app returns from background (OS may have released sounds)
+    let prevAppState = AppState.currentState;
+    const appStateSub = AppState.addEventListener('change', (nextState) => {
+      if (prevAppState === 'background' && nextState === 'active') {
+        void RadioService.handleForeground();
+      }
+      prevAppState = nextState;
+    });
+
+    return () => {
+      appStateSub.remove();
+      void RadioService.destroy();
+    };
   }, []);
 
   // Android notification channel — runs unconditionally, not gated on fonts
@@ -83,16 +88,22 @@ export default function RootLayout() {
   }, []);
 
   // Notification RECEIVED handler — runs unconditionally, not gated on fonts
+  // This fires only in the foreground; background/killed delivery uses the channel sound natively.
   useEffect(() => {
     const sub = Notifications.addNotificationReceivedListener(async () => {
+      // Play the custom sound explicitly for foreground notifications.
       try {
-        await AsyncStorage.setItem(PENDING_KEY, 'true');
-      } catch {
-        Sentry.addBreadcrumb({
-          category: 'notification',
-          message: 'pendingCelebration write failed',
-          level: 'warning',
+        const { sound } = await Audio.Sound.createAsync(
+          require('../assets/sounds/notif.wav') as number
+        );
+        await sound.playAsync();
+        sound.setOnPlaybackStatusUpdate((status) => {
+          if ('didJustFinish' in status && status.didJustFinish) {
+            void sound.unloadAsync();
+          }
         });
+      } catch {
+        // Non-critical — notification banner still shows
       }
       const nextDate = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
       await scheduleNextNotification(nextDate);

@@ -117,7 +117,7 @@ export default function HomeScreen() {
     await handleSavePhoto(result.assets[0].uri);
   }, [gallery]);
 
-  async function handleSavePhoto(sourceUri: string) {
+  async function handleSavePhoto(sourceUri: string): Promise<void> {
     const saved = await savePhoto(sourceUri);
     if (!saved) return;
     const updatedGallery = [...gallery, saved];
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scroll: {
-    paddingBottom: 140, // clear CheezRadio banner (~88dp) + safe area inset
+    paddingBottom: spacing.xl,
   },
 
   // ── Hero ──

@@ -23,7 +23,6 @@ jest.mock('../src/services/NotificationService', () => ({
   scheduleNextNotification: jest.fn().mockResolvedValue(undefined),
 }));
 
-jest.mock('@sentry/react-native', () => ({ addBreadcrumb: jest.fn() }));
 
 const mockAddListener = jest.fn().mockReturnValue({ remove: jest.fn() });
 jest.mock('react-native', () => ({

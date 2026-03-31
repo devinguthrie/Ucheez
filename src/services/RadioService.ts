@@ -12,7 +12,7 @@
  *
  * Data flow — Cold Start:
  *   init() → load intro at vol=1, play
- *   intro ends → fadeOut(1500ms) → load playlist[0] at vol=0 → unload intro
+ *   intro ends → fadeOut(800ms) → load playlist[0] at vol=0 → unload intro
  *             → fadeIn(800ms) → state=playing, _introPlayed=true
  *
  * Audio flow diagram:
@@ -23,16 +23,16 @@
 import { Audio } from 'expo-av';
 
 // ── Static asset requires — Metro bundles at build time, not runtime ──────
-const INTRO_SOURCE = require('../../assets/sounds/songs/dj_intro_1.mp3');
-const PLAYLIST_SOURCES = [
-  require('../../assets/sounds/songs/Grilled Cheese Fever.mp3'),
+const INTRO_SOURCE: number = require('../../assets/sounds/songs/dj_intro_1.mp3');
+const PLAYLIST_SOURCES: number[] = [
+  require('../../assets/sounds/songs/Grilled_Cheese_Fever.mp3'),
   require('../../assets/sounds/songs/kr_gc.mp3'),
-  require('../../assets/sounds/songs/Two Weeks Since Cheese.mp3'),
-  require('../../assets/sounds/songs/Two Weeks, No Swing.mp3'),
+  require('../../assets/sounds/songs/Two_Weeks_Since_Cheese.mp3'),
+  require('../../assets/sounds/songs/Two_Weeks_No_Swing.mp3'),
 ];
 const PLAYLIST_TITLES = [
   'Grilled Cheese Fever',
-  'kr_gc',
+  '그릴드 치즈, 플리즈',
   'Two Weeks Since Cheese',
   'Two Weeks, No Swing',
 ];
@@ -63,6 +63,7 @@ class RadioServiceClass {
   private _state: RadioState = 'idle';
   private _currentSound: Audio.Sound | null = null;
   private _nextSound: Audio.Sound | null = null;
+  private _nextSoundIndex: number | null = null;
   private _introSound: Audio.Sound | null = null;
   private _trackIndex = 0;
   private _volume = 0.8;
@@ -154,8 +155,46 @@ class RadioServiceClass {
     this._introSound = null;
     this._currentSound = null;
     this._nextSound = null;
+    this._nextSoundIndex = null;
     _initialized = false;
     this._setState('idle');
+  };
+
+  /**
+   * Call when app returns to the foreground.
+   * Re-applies the audio mode and reloads any sounds the OS may have
+   * released while the app was backgrounded.
+   */
+  handleForeground = async (): Promise<void> => {
+    // Re-apply audio session config (Android clears it on background in some cases)
+    await Audio.setAudioModeAsync({
+      playsInSilentModeIOS: false,
+      staysActiveInBackground: false,
+      interruptionModeIOS: 1,
+      shouldDuckAndroid: true,
+      interruptionModeAndroid: 1,
+    }).catch(() => null);
+
+    if (this._state === 'playing' || this._state === 'paused') {
+      const status = await this._currentSound?.getStatusAsync().catch(() => null);
+      if (!status?.isLoaded) {
+        // Sound was released by OS — reload the current track
+        this._currentSound = null;
+        await this._loadTrack(this._trackIndex);
+      } else if (this._state === 'playing') {
+        await this._currentSound?.playAsync().catch(() => null);
+      }
+    } else if (this._state === 'intro' || this._state === 'intro_paused') {
+      const status = await this._introSound?.getStatusAsync().catch(() => null);
+      if (!status?.isLoaded) {
+        // Intro was released; skip straight to playlist
+        this._introSound = null;
+        _introPlayed = true;
+        await this._loadTrack(0);
+      } else if (this._state === 'intro') {
+        await this._introSound?.playAsync().catch(() => null);
+      }
+    }
   };
 
   subscribe = (fn: () => void): (() => void) => {
@@ -210,14 +249,29 @@ class RadioServiceClass {
   private async _loadTrack(index: number): Promise<void> {
     this._setState('loading');
     try {
-      // Use preloaded next track if available and index matches
+      // Stop and unload old sound FIRST to release audio focus cleanly
+      const old = this._currentSound;
+      this._currentSound = null;
+      if (old) {
+        await old.stopAsync().catch(() => null);
+        await old.unloadAsync().catch(() => null);
+      }
+
+      // Use preloaded next track if it matches the requested index
       let sound: Audio.Sound;
-      if (this._nextSound && this._trackIndex === index) {
+      if (this._nextSound && this._nextSoundIndex === index) {
         sound = this._nextSound;
         this._nextSound = null;
+        this._nextSoundIndex = null;
         await sound.setVolumeAsync(this._volume).catch(() => null);
         await sound.playAsync().catch(() => null);
       } else {
+        // Discard any stale preload before creating a fresh sound
+        if (this._nextSound) {
+          void this._nextSound.unloadAsync().catch(() => null);
+          this._nextSound = null;
+          this._nextSoundIndex = null;
+        }
         const result = await Audio.Sound.createAsync(PLAYLIST_SOURCES[index], {
           shouldPlay: true,
           volume: this._volume,
@@ -225,11 +279,7 @@ class RadioServiceClass {
         sound = result.sound;
       }
 
-      // Unload old sound
-      const old = this._currentSound;
       this._currentSound = sound;
-      await old?.unloadAsync().catch(() => null);
-
       this._setState('playing');
       sound.setOnPlaybackStatusUpdate((status) => {
         if (!status.isLoaded) return;
@@ -240,7 +290,6 @@ class RadioServiceClass {
         }
       });
 
-      // Preload next
       void this._preloadNext((index + 1) % PLAYLIST_SOURCES.length);
     } catch (e) {
       console.warn('[RadioService] loadTrack failed', e);
@@ -250,15 +299,16 @@ class RadioServiceClass {
 
   private async _preloadNext(index: number): Promise<void> {
     try {
-      // Unload stale preload
       await this._nextSound?.unloadAsync().catch(() => null);
       const { sound } = await Audio.Sound.createAsync(PLAYLIST_SOURCES[index], {
         shouldPlay: false,
         volume: this._volume,
       });
       this._nextSound = sound;
+      this._nextSoundIndex = index;
     } catch {
       this._nextSound = null;
+      this._nextSoundIndex = null;
     }
   }
 
@@ -269,7 +319,7 @@ class RadioServiceClass {
     try {
       const intro = this._introSound;
       if (intro) {
-        await this._fade(intro, this._volume, 0, 1500);
+        await this._fade(intro, this._volume, 0, 800);
         await intro.unloadAsync().catch(() => null);
         this._introSound = null;
       }

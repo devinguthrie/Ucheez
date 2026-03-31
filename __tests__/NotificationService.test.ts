@@ -29,10 +29,6 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 );
 
-jest.mock('@sentry/react-native', () => ({
-  addBreadcrumb: jest.fn(),
-}));
-
 jest.mock('../src/utils/toast', () => ({
   showToast: jest.fn(),
 }));
@@ -52,7 +48,6 @@ const mockGetPerms = Notifications.getPermissionsAsync as jest.Mock;
 // Service imports from expo-file-system/legacy — mock that path
 const mockCopyAsync = require('expo-file-system/legacy').copyAsync as jest.Mock;
 const { showToast } = require('../src/utils/toast');
-const Sentry = require('@sentry/react-native');
 const PhotoStoreMock = require('../src/services/PhotoStore');
 
 const FUTURE_DATE = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
@@ -129,15 +124,12 @@ describe('scheduleNextNotification', () => {
     expect(id).toBeNull(); // IDs NOT written
   });
 
-  it('adds Sentry breadcrumb when cancel fails (safe swap is maintained)', async () => {
+  it('safe swap is maintained when cancel fails (new ID still persisted)', async () => {
     await AsyncStorage.setItem('ucheez_notif_id', 'old-id');
     mockCancel.mockRejectedValueOnce(new Error('Cancel failed'));
 
     await scheduleNextNotification(FUTURE_DATE);
 
-    expect(Sentry.addBreadcrumb).toHaveBeenCalledWith(
-      expect.objectContaining({ category: 'notification', level: 'warning' })
-    );
     // New ID is still persisted (safe swap completed despite cancel failure)
     const id = await AsyncStorage.getItem('ucheez_notif_id');
     expect(id).toBe('new-notif-id');
@@ -153,7 +145,7 @@ describe('scheduleNextNotification', () => {
     expect(PhotoStoreMock.loadGallery).not.toHaveBeenCalled();
   });
 
-  it('adds Sentry breadcrumb when thumbnail copy fails — text-only fallback used', async () => {
+  it('falls back to text-only when thumbnail copy fails', async () => {
     const photos = [
       { uri: 'file:///docs/p.jpg', thumbnailUri: 'file:///docs/t.jpg', takenAt: '2024-01-01T00:00:00.000Z' },
     ];
@@ -161,9 +153,6 @@ describe('scheduleNextNotification', () => {
 
     await scheduleNextNotification(FUTURE_DATE, photos);
 
-    expect(Sentry.addBreadcrumb).toHaveBeenCalledWith(
-      expect.objectContaining({ category: 'notification', message: expect.stringContaining('thumb copy failed') })
-    );
     // Notification still scheduled (fallback used)
     expect(mockSchedule).toHaveBeenCalledTimes(1);
   });

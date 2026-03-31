@@ -2,9 +2,8 @@
  * NotificationReceivedHandler integration tests.
  *
  * Tests the listener registered in app/_layout.tsx:
- *   - Sets ucheez_pending_celebration = 'true'
  *   - Self-reschedules for now + 14 days
- *   - AsyncStorage write failure is silent (Sentry breadcrumb + still reschedules)
+ *   - Plays notif.wav via expo-av
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -32,11 +31,6 @@ jest.mock('expo-notifications', () => {
 
 jest.mock('../src/services/NotificationService', () => ({
   scheduleNextNotification: jest.fn().mockResolvedValue(undefined),
-}));
-
-jest.mock('@sentry/react-native', () => ({
-  init: jest.fn(),
-  addBreadcrumb: jest.fn(),
 }));
 
 // react-native/index.js accesses require('./Libraries/Utilities/Platform').default,
@@ -74,7 +68,6 @@ import { render, act } from '@testing-library/react-native';
 import RootLayout from '../app/_layout';
 import * as Notifications from 'expo-notifications';
 const { scheduleNextNotification } = require('../src/services/NotificationService');
-const Sentry = require('@sentry/react-native');
 const mockNotifications = Notifications as jest.Mocked<typeof Notifications> & {
   __fireReceivedListener: () => Promise<void>;
 };
@@ -85,15 +78,15 @@ beforeEach(() => {
 });
 
 describe('NotificationReceivedHandler', () => {
-  it('sets ucheez_pending_celebration = true when notification is received', async () => {
+  it('plays notif.wav when notification is received', async () => {
+    const { Audio } = require('expo-av');
     render(<RootLayout />);
 
     await act(async () => {
       await mockNotifications.__fireReceivedListener();
     });
 
-    const val = await AsyncStorage.getItem('ucheez_pending_celebration');
-    expect(val).toBe('true');
+    expect(Audio.Sound.createAsync).toHaveBeenCalled();
   });
 
   it('self-reschedule fires exactly 14 days after the notification is received', async () => {
@@ -119,7 +112,7 @@ describe('NotificationReceivedHandler', () => {
     jest.useRealTimers();
   });
 
-  it('adds a Sentry breadcrumb when AsyncStorage write fails, but still reschedules', async () => {
+  it('still reschedules when AsyncStorage write fails', async () => {
     (AsyncStorage.setItem as jest.Mock).mockRejectedValueOnce(new Error('Storage fail'));
 
     render(<RootLayout />);
@@ -128,9 +121,6 @@ describe('NotificationReceivedHandler', () => {
       await mockNotifications.__fireReceivedListener();
     });
 
-    expect(Sentry.addBreadcrumb).toHaveBeenCalledWith(
-      expect.objectContaining({ category: 'notification', level: 'warning' })
-    );
     // Reschedule still happens despite the write failure
     expect(scheduleNextNotification).toHaveBeenCalledTimes(1);
   });

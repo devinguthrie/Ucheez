@@ -11,7 +11,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as ImageManipulator from 'expo-image-manipulator';
-import * as Sentry from '@sentry/react-native';
 import { showToast } from '../utils/toast';
 
 export type GalleryPhoto = {
@@ -78,11 +77,7 @@ export async function loadGallery(): Promise<GalleryPhoto[]> {
       try {
         await AsyncStorage.setItem(GALLERY_KEY, JSON.stringify(live));
       } catch {
-        Sentry.addBreadcrumb({
-          category: 'storage',
-          message: 'dead URI write-back failed — stale metadata persists',
-          level: 'warning',
-        });
+        // Non-critical — stale metadata persists until next cold launch
       }
     }
     photos = live;
