@@ -18,9 +18,11 @@
       "infoPlist": {
         "NSCameraUsageDescription": "UCheez uses your camera to take photos of your grilled cheese.",
         "NSPhotoLibraryUsageDescription": "UCheez accesses your photo library so you can import grilled cheese photos.",
-        "NSUserNotificationsUsageDescription": "UCheez sends you a friendly reminder every 2 weeks to make a grilled cheese."
+        "NSUserNotificationsUsageDescription": "UCheez sends you a friendly reminder every 2 weeks to make a grilled cheese.",
+        "ITSAppUsesNonExemptEncryption": false
       },
       "sounds": [
+        "./assets/sounds/notif.wav",
         "./assets/sounds/notif.wav"
       ]
     },
@@ -30,7 +32,10 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#1A1410"
       },
-      "permissions": []
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -53,7 +58,12 @@
           "cameraPermission": "UCheez uses your camera to take photos of your grilled cheese."
         }
       ],
-      ["expo-av", { "microphonePermission": false }],
+      [
+        "expo-av",
+        {
+          "microphonePermission": false
+        }
+      ],
       "@react-native-community/datetimepicker",
       "expo-router"
     ],

@@ -1,6 +1,6 @@
 /**
  * CelebrationOverlay — full-screen animation shown when pendingCelebration is true.
- * Dismisses on tap anywhere.
+ * Tapping anywhere dismisses the overlay.
  */
 import React, { useEffect, useState } from 'react';
 import {
@@ -40,8 +40,14 @@ export function CelebrationOverlay({ visible, onDismiss }: Props) {
       statusBarTranslucent
       onRequestClose={onDismiss}
     >
-      <Pressable testID="celebration-backdrop" style={styles.backdrop} onPress={onDismiss}>
-        <View testID="celebration-overlay" style={styles.container}>
+      <View testID="celebration-overlay" style={styles.root}>
+
+        {/* ── Animation section (tappable to dismiss) ── */}
+        <Pressable
+          testID="celebration-backdrop"
+          style={styles.animationSection}
+          onPress={onDismiss}
+        >
           {uri != null && (
             <WebView
               source={{ uri }}
@@ -54,24 +60,25 @@ export function CelebrationOverlay({ visible, onDismiss }: Props) {
           )}
           <View style={[styles.textRow, { bottom: width * 1.08 / 6 }]}>
             <Text style={styles.label}>🧀 Grilled cheese achieved! 🧀</Text>
-            <Text style={styles.sub}>Tap anywhere to continue</Text>
+            <Text style={styles.sub}>Tap to continue</Text>
           </View>
-        </View>
-      </Pressable>
+        </Pressable>
+
+      </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: {
+  root: {
     flex: 1,
-    backgroundColor: 'rgba(26,20,16,0.92)',
+    backgroundColor: 'rgba(26,20,16,0.96)',
+  },
+  animationSection: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  container: {
-    alignItems: 'center',
-    position: 'relative',
+    minHeight: 0,
   },
   webview: {
     backgroundColor: 'transparent',
@@ -79,6 +86,8 @@ const styles = StyleSheet.create({
   textRow: {
     position: 'absolute',
     alignItems: 'center',
+    left: 0,
+    right: 0,
   },
   label: {
     color: colors.accent,

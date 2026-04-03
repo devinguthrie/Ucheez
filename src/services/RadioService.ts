@@ -23,7 +23,7 @@
 import { Audio } from 'expo-av';
 
 // ── Static asset requires — Metro bundles at build time, not runtime ──────
-const INTRO_SOURCE: number = require('../../assets/sounds/songs/dj_intro_1.mp3');
+const INTRO_SOURCE: number = require('../../assets/sounds/songs/dj_intro_1.1.mp3');
 const PLAYLIST_SOURCES: number[] = [
   require('../../assets/sounds/songs/Grilled_Cheese_Fever.mp3'),
   require('../../assets/sounds/songs/kr_gc.mp3'),

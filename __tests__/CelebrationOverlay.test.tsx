@@ -20,6 +20,15 @@ jest.mock('react-native-webview', () => {
   };
 });
 
+// Mock InspirationRandomizer to avoid pulling in AsyncStorage native module
+jest.mock('../src/components/InspirationRandomizer', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  return {
+    InspirationRandomizer: () => React.createElement(View, { testID: 'inspiration-randomizer' }),
+  };
+});
+
 import { CelebrationOverlay } from '../src/components/CelebrationOverlay';
 
 describe('CelebrationOverlay', () => {

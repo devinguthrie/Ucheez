@@ -31,7 +31,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { colors, fontSizes, radii, spacing } from '../constants/theme';
 import { CelebrationOverlay } from '../components/CelebrationOverlay';
 import { GalleryGrid } from '../components/GalleryGrid';
-import { InspirationScroll } from '../components/InspirationScroll';
+import { InspirationRandomizer } from '../components/InspirationRandomizer';
 import { TimePickerModal } from '../components/TimePickerModal';
 import { usePendingCelebration } from '../hooks/usePendingCelebration';
 import { loadGallery, savePhoto, type GalleryPhoto } from '../services/PhotoStore';
@@ -259,7 +259,7 @@ export default function HomeScreen() {
           {/* ── Section 2 — Inspiration ── */}
           <View style={styles.section}>
             <SectionRule label="Inspiration" />
-            <InspirationScroll />
+            <InspirationRandomizer />
           </View>
 
           {/* ── Section 3 — Gallery ── */}

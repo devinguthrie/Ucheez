@@ -144,7 +144,7 @@ const PLAYLIST_SOURCES = [
   require('../../assets/sounds/songs/Two Weeks Since Cheese.mp3'),
   require('../../assets/sounds/songs/Two Weeks, No Swing.mp3'),
 ];
-const INTRO_SOURCE = require('../../assets/sounds/songs/dj_intro_1.mp3');
+const INTRO_SOURCE = require('../../assets/sounds/songs/dj_intro_1.1.mp3');
 
 // WRONG — Metro cannot resolve at bundle time
 const src = require('../../assets/sounds/songs/' + filename); // runtime error

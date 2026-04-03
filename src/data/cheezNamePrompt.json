@@ -1,0 +1,3 @@
+{
+  "template": "Give me a single fun, creative name for a grilled cheese sandwich made with {bread} bread, {cheese} cheese, {meat} as the protein, and {extra} as a bonus topping. Do not simply name it the same as the ingredients. Respond with only the name — no quotes, no explanation, no punctuation at the end."
+}
